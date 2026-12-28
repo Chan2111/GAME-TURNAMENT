@@ -240,15 +240,91 @@ class MainActivity : Activity() {
 
     private fun showHome() {
         val player = prefs.getString("display_name", "Player") ?: "Player"
-        base("Welcome, $player", "Your esports community starts here.")
-        card("FEATURED TOURNAMENTS", "Free Fire MAX • BGMI\nSolo, Duo and Squad events", "EXPLORE EVENTS") { showTournaments() }
-        card("YOUR PLAYER PROFILE", "Manage your display name and app preferences. Game UID stays private until you join an event.", "VIEW PROFILE") { showProfile() }
-        addText("HOW TO PLAY", 18, Color.WHITE, true)
-        addText("1. Pick a free tournament\n2. Tap Join Tournament\n3. Enter your required Game UID\n4. Wait for organiser approval and match details", 14, Color.LTGRAY, false)
-        space(10)
-        addText("Free community events only. No paid entry, deposits, betting or cash prizes.", 13, Color.rgb(255, 205, 120), false)
-    }
+        base("ARE YOU READY, $player?", "Choose your battleground. Compete fair. Level up.")
+        val hero = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(18, 20, 18, 18)
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(82, 25, 145), Color.rgb(24, 18, 52), Color.rgb(8, 8, 18))).apply {
+                cornerRadius = 24f
+                setStroke(2, Color.rgb(174, 68, 255))
+            }
+        }
+        hero.addView(TextView(this).apply {
+            text = "⚡  ESPORTS ARENA  ⚡"
+            textSize = 12f
+            letterSpacing = 0.15f
+            setTextColor(cyan)
+            setTypeface(typeface, Typeface.BOLD)
+        })
+        hero.addView(TextView(this).apply {
+            text = "🎮       🛡️       🎮"
+            textSize = 43f
+            gravity = Gravity.CENTER
+            setPadding(0, 12, 0, 4)
+            setTextColor(Color.WHITE)
+        })
+        hero.addView(TextView(this).apply {
+            text = "YOUR NEXT MATCH\nSTARTS HERE"
+            textSize = 27f
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            setTypeface(typeface, Typeface.BOLD)
+            letterSpacing = 0.04f
+        })
+        hero.addView(TextView(this).apply {
+            text = "FREE COMMUNITY TOURNAMENTS  •  SOLO / DUO / SQUAD"
+            textSize = 11f
+            gravity = Gravity.CENTER
+            setTextColor(Color.rgb(222, 204, 255))
+            setPadding(0, 8, 0, 14)
+        })
+        hero.addView(Button(this).apply {
+            text = "EXPLORE TOURNAMENTS  ➜"
+            isAllCaps = false
+            textSize = 15f
+            setTextColor(Color.WHITE)
+            setBackgroundTintList(android.content.res.ColorStateList.valueOf(purple))
+            setOnClickListener { showTournaments() }
+        })
+        content.addView(hero, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 18 })
 
+        addText("SELECT YOUR GAME", 18, Color.WHITE, true)
+        card("🔥  FREE FIRE MAX", "Battle-ready community events\nSolo  •  Duo  •  Squad", "VIEW FREE EVENTS") { showDetails("Free Fire MAX", "Solo") }
+        card("🎯  BGMI", "Tactical team events\nSolo  •  Duo  •  Squad", "VIEW FREE EVENTS") { showDetails("BGMI", "Solo") }
+
+        val profile = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(17, 16, 17, 15)
+            background = rounded(Color.rgb(25, 18, 43), 20, Color.rgb(129, 66, 205))
+        }
+        profile.addView(TextView(this).apply {
+            text = "👤  PLAYER PROFILE"
+            textSize = 17f
+            setTextColor(Color.WHITE)
+            setTypeface(typeface, Typeface.BOLD)
+        })
+        profile.addView(TextView(this).apply {
+            text = "Manage your player name and preferences. Your Game UID stays hidden until you choose to join a tournament."
+            textSize = 14f
+            setTextColor(Color.LTGRAY)
+            setPadding(0, 8, 0, 10)
+        })
+        profile.addView(Button(this).apply {
+            text = "OPEN PROFILE  ➜"
+            isAllCaps = false
+            setTextColor(Color.WHITE)
+            setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(74, 47, 111)))
+            setOnClickListener { showProfile() }
+        })
+        content.addView(profile, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 18 })
+
+        addText("HOW TO JOIN", 18, Color.WHITE, true)
+        addText("01  Choose a free event\n02  Select Join Tournament\n03  Enter your required Game UID\n04  Wait for organiser confirmation", 14, Color.LTGRAY, false)
+        space(12)
+        addText("PLAY FAIR  •  RESPECT PLAYERS  •  HAVE FUN", 12, cyan, true)
+        addText("Free community events only. No paid entry, deposits, betting or cash prizes.", 12, Color.rgb(255, 205, 120), false)
+    }
     private fun showTournaments() {
         base("Choose your event", "Free community tournaments.")
         card("FREE FIRE MAX • SOLO", "1 player  •  Free entry", "VIEW EVENT") { showDetails("Free Fire MAX", "Solo") }
