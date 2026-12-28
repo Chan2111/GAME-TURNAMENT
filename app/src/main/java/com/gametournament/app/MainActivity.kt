@@ -71,7 +71,7 @@ class MainActivity : Activity() {
         }
         animator.start()
         root.postDelayed({
-            if (prefs.getString("display_name", null).isNullOrBlank()) showAuth() else showHome()
+            if (prefs.getBoolean("active_session", false)) showHome() else showAuth()
         }, 1900)
     }
 
@@ -191,7 +191,20 @@ class MainActivity : Activity() {
             setPadding(12, 34, 12, 34)
         }
         content.addView(hero, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 18 })
-        addText("Animated esports-style welcome panel", 12, cyan, true)
+        val glow = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 1800
+            repeatCount = ValueAnimator.INFINITE
+            repeatMode = ValueAnimator.REVERSE
+            interpolator = AccelerateDecelerateInterpolator()
+            addUpdateListener { value ->
+                val t = value.animatedValue as Float
+                val start = if (t < 0.5f) Color.rgb(70, 35, 130) else Color.rgb(32, 45, 105)
+                val end = if (t < 0.5f) Color.rgb(24, 35, 75) else Color.rgb(76, 30, 120)
+                hero.background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(start, end)).apply { cornerRadius = 24f }
+            }
+        }
+        glow.start()
+        addText("Animated esports welcome effect", 12, cyan, true)
         actionButton("LOGIN") { showLocalLogin() }
         actionButton("CREATE ACCOUNT") { showRegister() }
         addText("Preview mode: sign-in is stored only on this phone. Online accounts and password authentication are not connected yet.", 13, Color.rgb(255, 205, 120), false)
@@ -204,7 +217,7 @@ class MainActivity : Activity() {
             val value = name.text.toString().trim()
             if (value.length < 2) toast("Enter a name with at least 2 characters.")
             else {
-                prefs.edit().putString("display_name", value).apply()
+                prefs.edit().putString("display_name", value).putBoolean("active_session", true).apply()
                 showHome()
             }
         }
@@ -218,7 +231,7 @@ class MainActivity : Activity() {
         actionButton("CONTINUE") {
             val saved = prefs.getString("display_name", null)
             if (saved.isNullOrBlank()) toast("No local profile found. Please create an account first.")
-            else if (name.text.toString().trim().equals(saved, ignoreCase = true)) showHome()
+            else if (name.text.toString().trim().equals(saved, ignoreCase = true)) { prefs.edit().putBoolean("active_session", true).apply(); showHome() }
             else toast("Player name does not match this device's saved profile.")
         }
         actionButton("Create new profile") { showRegister() }
@@ -269,7 +282,7 @@ class MainActivity : Activity() {
         addText("Game UID is kept off this screen and only requested when joining a tournament.", 14, Color.LTGRAY, false)
         space(10)
         actionButton("EDIT DISPLAY NAME") { editProfile() }
-        actionButton("LOG OUT") { showAuth() }
+        actionButton("LOG OUT") { prefs.edit().putBoolean("active_session", false).apply(); showAuth() }
         actionButton("RESET LOCAL PROFILE") {
             prefs.edit().clear().apply()
             showAuth()
