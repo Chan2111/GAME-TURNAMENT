@@ -79,15 +79,15 @@ class MainActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(bg)
-            setPadding(16, 18, 16, 12)
+            setPadding(18, 18, 18, 14)
         }
         val top = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
         top.addView(TextView(this).apply {
-            text = "♛  GAME TOURNAMENT"
-            textSize = 16f
+            text = "✦  GAME TOURNAMENT"
+            textSize = 17f
             setTextColor(Color.WHITE)
             setTypeface(typeface, Typeface.BOLD)
             letterSpacing = 0.04f
@@ -121,7 +121,7 @@ class MainActivity : Activity() {
                 setPadding(4, 8, 4, 4)
                 background = rounded(Color.rgb(20, 14, 35), 20, Color.rgb(88, 43, 142))
             }
-            listOf("⌂\\nHome", "⚔\\nEvents", "♜\\nRanks", "●\\nProfile").forEach { item ->
+            listOf("⌂\nHome", "⚔\nEvents", "♜\nRanks", "●\nProfile").forEach { item ->
                 nav.addView(Button(this).apply {
                     text = item
                     isAllCaps = false
@@ -130,7 +130,7 @@ class MainActivity : Activity() {
                     setPadding(2, 3, 2, 3)
                     setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(30, 20, 52)))
                     setOnClickListener {
-                        when (item.substringAfter("\\n")) {
+                        when (item.substringAfter("\n")) {
                             "Home" -> showHome()
                             "Events" -> showTournaments()
                             "Ranks" -> showLeaderboard()
@@ -207,6 +207,44 @@ class MainActivity : Activity() {
         content.addView(box, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 14 })
     }
 
+    private fun section(title: String, subtitle: String = "") {
+        addText(title.uppercase(), 17, Color.WHITE, true)
+        if (subtitle.isNotBlank()) addText(subtitle, 12, Color.LTGRAY, false)
+        space(5)
+    }
+
+    private fun promoCard(title: String, details: String, action: String, onClick: () -> Unit) {
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(18, 18, 18, 18)
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(75, 30, 135), Color.rgb(28, 19, 54))).apply {
+                cornerRadius = 24f
+                setStroke(2, Color.rgb(116, 72, 190))
+            }
+        }
+        box.addView(TextView(this).apply {
+            text = title
+            textSize = 21f
+            setTextColor(Color.WHITE)
+            setTypeface(typeface, Typeface.BOLD)
+        })
+        box.addView(TextView(this).apply {
+            text = details
+            textSize = 13f
+            setTextColor(Color.rgb(220, 210, 240))
+            setPadding(0, 8, 0, 14)
+        })
+        box.addView(Button(this).apply {
+            text = action
+            isAllCaps = false
+            setTextColor(Color.WHITE)
+            setBackgroundTintList(android.content.res.ColorStateList.valueOf(purple))
+            setOnClickListener { onClick() }
+        })
+        content.addView(box, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 16 })
+    }
+
     private fun showAuth() {
         base("Welcome, Player", "Sign in or create your player profile.", false)
         val hero = TextView(this).apply {
@@ -270,47 +308,15 @@ class MainActivity : Activity() {
     private fun showHome() {
         val player = prefs.getString("display_name", "Player") ?: "Player"
         base("WELCOME BACK, $player", "Your esports journey starts here.")
-        val hero = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(18, 18, 18, 18)
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(113, 25, 190), Color.rgb(46, 17, 91), Color.rgb(12, 10, 29))).apply {
-                cornerRadius = 26f
-                setStroke(2, Color.rgb(175, 68, 255))
-            }
-        }
-        hero.addView(TextView(this).apply {
-            text = "✦  THE NEXT LEVEL OF COMMUNITY ESPORTS"
-            textSize = 10f
-            letterSpacing = 0.08f
-            setTextColor(cyan)
-            setTypeface(typeface, Typeface.BOLD)
-        })
-        hero.addView(TextView(this).apply {
-            text = "PLAY. COMPETE.\nRISE TO THE TOP."
-            textSize = 29f
-            setTextColor(Color.WHITE)
-            setTypeface(typeface, Typeface.BOLD)
-            setPadding(0, 14, 0, 4)
-        })
-        hero.addView(TextView(this).apply {
-            text = "FREE COMMUNITY MATCHES • SOLO / DUO / SQUAD"
-            textSize = 10f
-            setTextColor(Color.rgb(224, 205, 255))
-            setPadding(0, 4, 0, 14)
-        })
-        hero.addView(Button(this).apply {
-            text = "EXPLORE EVENTS   ➜"
-            isAllCaps = false
-            textSize = 14f
-            setTextColor(Color.WHITE)
-            setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(145, 45, 235)))
-            setOnClickListener { showTournaments() }
-        })
-        content.addView(hero, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 18 })
+
+        promoCard(
+            "✦  PLAY. COMPETE. RISE.",
+            "FREE COMMUNITY MATCHES  •  SOLO / DUO / SQUAD\nDiscover events, build your player profile and climb the community ranks.",
+            "EXPLORE EVENTS  →"
+        ) { showTournaments() }
 
         val stats = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        listOf("2\\nGAMES", "3\\nGAME MODES", "FREE\\nENTRY").forEach { stat ->
+        listOf("2\nGAMES", "3\nMODES", "FREE\nENTRY").forEach { stat ->
             stats.addView(TextView(this).apply {
                 text = stat
                 gravity = Gravity.CENTER
@@ -318,25 +324,30 @@ class MainActivity : Activity() {
                 setTextColor(Color.WHITE)
                 setTypeface(typeface, Typeface.BOLD)
                 background = rounded(Color.rgb(25, 19, 43), 16, Color.rgb(87, 49, 128))
-                setPadding(5, 13, 5, 13)
-            }, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(3, 0, 3, 0) })
+                setPadding(5, 14, 5, 14)
+            }, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(4, 0, 4, 0) })
         }
         content.addView(stats, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 20 })
 
-        addText("FEATURED GAMES", 18, Color.WHITE, true)
-        card("🔥  FREE FIRE MAX", "Battle Royale • Clash Squad • Lone Wolf\nSolo, Duo and Squad community events", "VIEW EVENTS") { showTournaments() }
-        card("🎯  BGMI", "Classic • TDM • Custom Room community events\nSolo, Duo and Squad", "VIEW EVENTS") { showTournaments() }
+        section("Featured games", "Choose a game to see available community events.")
+        card("🔥  FREE FIRE MAX", "Battle Royale  •  Clash Squad  •  Lone Wolf\nSolo, Duo and Squad community events", "VIEW EVENTS") { showTournaments() }
+        card("🎯  BGMI", "Classic  •  TDM  •  Custom Room community events\nSolo, Duo and Squad", "VIEW EVENTS") { showTournaments() }
 
-        addText("YOUR PLAYER SPACE", 18, Color.WHITE, true)
+        section("Your player space")
         card("👤  PLAYER PROFILE", "Manage your display name and preferences. Your Game UID is requested only when joining an event.", "OPEN PROFILE") { showProfile() }
 
-        addText("HOW TO PLAY", 18, Color.WHITE, true)
+        section("How to play")
         val steps = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = rounded(Color.rgb(21, 16, 37), 18, Color.rgb(76, 45, 115))
             setPadding(14, 12, 14, 12)
         }
-        listOf("01   Pick a free tournament", "02   Read the event rules", "03   Submit your Game UID", "04   Wait for organiser confirmation").forEach { step ->
+        listOf(
+            "01   Pick a free tournament",
+            "02   Read the event rules",
+            "03   Submit your Game UID",
+            "04   Wait for organiser confirmation"
+        ).forEach { step ->
             steps.addView(TextView(this).apply {
                 text = step
                 textSize = 14f
@@ -346,8 +357,8 @@ class MainActivity : Activity() {
         }
         content.addView(steps)
         space(14)
-        addText("FAIR PLAY • RESPECT • COMMUNITY", 12, cyan, true)
-        addText("This app is for free community events. No paid entry, deposits, betting or cash-prize features.", 12, Color.rgb(255, 205, 120), false)
+        addText("FAIR PLAY  •  RESPECT  •  COMMUNITY", 12, cyan, true)
+        addText("This app is for free community events only. No paid entry, deposits, betting or cash-prize features.", 12, Color.rgb(255, 205, 120), false)
     }
 
     private fun showLeaderboard() {
@@ -374,6 +385,7 @@ class MainActivity : Activity() {
         card("BGMI • SOLO", "1 player  •  Free entry", "VIEW EVENT") { showDetails("BGMI", "Solo") }
         card("BGMI • DUO", "2 players  •  Free entry", "VIEW EVENT") { showDetails("BGMI", "Duo") }
         card("BGMI • SQUAD", "4 players  •  Free entry", "VIEW EVENT") { showDetails("BGMI", "Squad") }
+        card("COMMUNITY SCRIMS", "Practice matches  •  Free to join  •  Friendly play", "VIEW EVENT") { showDetails("Community Scrims", "Practice") }
     }
 
     private fun showDetails(game: String, mode: String) {
