@@ -26,6 +26,8 @@ jobs:
           packages: "platform-tools"
       - name: Install Android SDK packages
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Generate debug signing fingerprints
+        run: gradle signingReport
       - name: Build debug APK
         run: gradle assembleDebug
       - name: Upload debug APK
